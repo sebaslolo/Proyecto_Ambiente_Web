@@ -53,4 +53,53 @@ class Reservation {
             WHERE e.nombre_estado = 'Confirmada' GROUP BY t.id_tipo_actividad, t.nombre_tipo_actividad ORDER BY t.nombre_tipo_actividad";
         return $this->db->query($consulta)->fetchAll();
     }
+
+        public function create($usuario, $id, $cantidad, $pendiente) {
+        require_once '../app/models/Activity.php';
+        $this->db->beginTransaction();
+
+        try {
+            $actividad = (new Activity())->lock($id);
+
+            if ($actividad['estado'] !== 'Activo' || $actividad['fechaHoraInicio'] <= date('Y-m-d H:i:s')
+                || $cantidad < 1 || $cantidad > $actividad['cupoMaximo'] - $actividad['ocupados']) {
+                throw new DomainException('La actividad o el cupo solicitado ya no está disponible.');
+            }
+
+            $precio = $actividad['precioActual'];
+
+            if ($precio === null || $precio < 0) {
+                throw new DomainException('La actividad no tiene un precio válido.');
+            }
+
+            // Calcular en centavos evita redondear el importe de la reserva.
+            $centavos = (int)str_replace('.', '', $precio);
+
+            if ($centavos > intdiv(9999999999, $cantidad)) {
+                throw new DomainException('El importe excede el máximo de una reservación.');
+            }
+
+            $totalCentavos = $centavos * $cantidad;
+            $total = sprintf('%d.%02d', intdiv($totalCentavos, 100), $totalCentavos % 100);
+
+            $sentencia = $this->db->prepare('INSERT INTO fide_reservacion_tb (id_usuario, id_estado, fecha_reservacion, monto_total) VALUES (?, ?, NOW(), ?)');
+            $sentencia->execute([$usuario, $pendiente, $total]);
+
+            $reservacion = (int)$this->db->lastInsertId();
+
+            $sentencia = $this->db->prepare('INSERT INTO fide_actividad_detalle_tb
+                (id_reservacion, id_actividad, cantidad_personas, precio_unitario, subtotal, id_estado) VALUES (?, ?, ?, ?, ?, ?)');
+            $sentencia->execute([$reservacion, $id, $cantidad, $precio, $total, $pendiente]);
+
+            $this->db->commit();
+            return $reservacion;
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
 }
