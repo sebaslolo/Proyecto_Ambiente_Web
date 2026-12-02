@@ -24,7 +24,7 @@ class ReservationController extends Controller {
         ]]);
     }
 
-        public function create($id) {
+    public function create($id) {
         $this->requireRole('CLIENTE');
         $this->requireMethod('GET');
         $actividad = $this->model('Activity')->getById($id);
