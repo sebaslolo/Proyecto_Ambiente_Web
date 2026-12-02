@@ -1,0 +1,37 @@
+/* Complementos sobre el diseño original; los originales permanecen intactos. */
+body,button,input,select,textarea{font-family:'Montserrat',sans-serif}
+[hidden],.d-none,[data-fuera]{display:none!important}
+button,a,input,select,[tabindex]{touch-action:manipulation}
+:focus-visible{outline:3px solid #e6a23c;outline-offset:4px}
+button:disabled{opacity:.55;cursor:not-allowed}
+small[id^="error"]{display:block;min-height:1em;font-size:.78rem;color:#a52a21;margin-top:6px}
+.inputError{border:2px solid #a52a21!important}
+.inputCorrecto{border:2px solid #608659!important}
+.aviso-local{margin:auto;width:min(92%,480px);padding:30px;border:0;border-radius:18px;color:#444;box-shadow:0 10px 30px #0004}
+.aviso-local::backdrop{background:#0008}
+.aviso-local h2{color:#005f63;margin-bottom:18px}
+.aviso-local p{line-height:1.6;margin-bottom:20px}
+.aviso-local button{margin:4px;padding:12px;border:1px solid #0b6a67;border-radius:10px}
+.procesando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#003e3be8;color:white;z-index:5000;font-size:1.25rem}
+
+/* El pie de inicio se escribe también en páginas sin pie propio. */
+.footer{background:#085d5a;color:white;padding-top:55px}
+.footer .contenedor{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:35px;width:90%;max-width:1300px;margin:auto;min-height:0;padding:0;position:relative}
+.footer img{width:80px;max-width:100%;margin-bottom:15px}
+.footer h3{font-size:1.15rem;margin-bottom:18px}
+.footer p{font-size:.87rem;line-height:1.7;margin-bottom:10px;overflow-wrap:anywhere}
+.footer a{color:white;text-decoration:none}
+.footer ul{list-style:none}
+.footer li{margin-bottom:12px}
+.footer .iconos{display:flex;gap:10px}
+.footer .iconos a{padding:12px;border-radius:50%;background:#ffffff22}
+.footer .copyright{text-align:center;font-size:.8rem;padding:24px;margin-top:40px;border-top:1px solid #ffffff22}
+@media(max-width:1100px){.footer .contenedor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:576px){.footer .contenedor{grid-template-columns:1fr;gap:24px}}
+
+/* Ajustes de las plantillas de autenticación, sin cambiar el formulario. */
+.cardRegistro>p{line-height:1.8}
+.cardRegistro .grupo input{font:inherit;font-size:.88rem}
+.cardRegistro .ojo:focus-visible{outline-offset:6px}
+@media(max-width:768px){.navbar{padding:0 22px}.navbar .logo h2{font-size:1.4rem}.navbar nav{gap:8px}.navbar nav a{font-size:.75rem;padding:10px}.cardRegistro{padding:26px 22px;max-width:100%}.contenedor{padding:28px 18px}.flecha{right:18px;bottom:18px;width:44px;height:44px}}
+@media(max-width:576px){.navbar .logo img{width:38px}.navbar .logo{gap:8px}.navbar{padding:0 14px}}

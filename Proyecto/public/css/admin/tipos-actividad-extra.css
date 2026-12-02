@@ -1,0 +1,24 @@
+.tipos-actividad-page .tipos-eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;color:#c7e8df}
+.tipos-actividad-page .admin-page-title>.btn{flex-shrink:0}
+.tipos-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px}
+.tipos-panel-heading h2{font-size:1.15rem;color:#085d5a;margin-bottom:8px}
+.tipos-panel-heading p,.tipos-form-note{font-size:.83rem;line-height:1.7;color:#667c79}
+.tipos-filtros{align-items:flex-end;flex-wrap:wrap;margin-bottom:24px;gap:16px}
+.tipos-busqueda{flex:1;min-width:200px}
+.tipos-filtros select{min-width:190px}
+.tipos-table{min-width:820px}
+.tipos-table .tipo-detalle{width:40%;overflow-wrap:anywhere}
+.tipo-detalle strong{color:#085d5a}
+.tipos-table .tipo-detalle small{max-width:420px}
+.tipo-precio{white-space:nowrap;font-weight:600}
+.tipos-table .text-end .btn{margin:3px 0}
+.tipos-editor,#formTipoActividad{scroll-margin-top:115px}
+.tipos-editor textarea{resize:vertical;min-height:100px}
+.tipos-form-note{margin-top:20px;padding:14px 16px;background:#f2f8f7;border-radius:10px}
+.tipos-form-note i{margin-right:6px;color:#0b6a67}
+@media(max-width:576px){
+    .tipos-panel-heading{align-items:flex-start;flex-direction:column}
+    .tipos-filtros>div,.tipos-filtros>button{width:100%}
+    .tipos-filtros select{min-width:0}
+    .tipos-editor .form-actions .btn{flex:1}
+}
