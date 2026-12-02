@@ -3,6 +3,16 @@ require_once '../app/core/Controller.php';
 
 class ReservationController extends Controller {
 
+    private function owned($id, $permitirAdmin = false) {
+        $reservacion = $this->model('Reservation')->getById($id);
+
+        if (!$reservacion || ((int)$reservacion['idUsuario'] !== (int)$this->user['idUsuario'] && !($permitirAdmin && $this->user['rol'] === 'ADMIN'))) {
+            $this->redirect('/auth/denied');
+        }
+
+        return $reservacion;
+    }
+
     public function index() {
         $this->requireRole('CLIENTE');
         $modelo = $this->model('Reservation');
