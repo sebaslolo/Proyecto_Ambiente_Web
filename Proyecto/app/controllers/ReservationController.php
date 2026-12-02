@@ -64,4 +64,28 @@ class ReservationController extends Controller {
 
         $this->json(['success' => true, 'idReservacion' => $reservacion]);
     }
+
+    public function pay($id) {
+        $this->requireRole('CLIENTE');
+        $reservacion = $this->owned($id);
+
+        if ($reservacion['estado'] === 'Confirmada') {
+            $this->redirect('/reservation/show/' . $id);
+        }
+
+        if ($reservacion['estado'] !== 'Pendiente') {
+            $this->redirect('/reservation/index');
+        }
+
+        $this->view('reservations/pay', ['id' => (int)$id, 'records' => [
+            'reservaciones' => [$reservacion], 'detalles' => $this->model('Reservation')->getDetails($id)
+        ]]);
+    }
+
+    public function apiConfirm($id) {
+        $this->requireRole('CLIENTE');
+        $this->input();
+        $this->model('Reservation')->confirm($id, $this->user['idUsuario'], $this->model('State')->getId('Confirmada'));
+        $this->json(['success' => true, 'message' => 'Reservación confirmada.']);
+    }
 }
