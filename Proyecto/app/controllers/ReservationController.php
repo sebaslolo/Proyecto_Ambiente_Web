@@ -88,4 +88,14 @@ class ReservationController extends Controller {
         $this->model('Reservation')->confirm($id, $this->user['idUsuario'], $this->model('State')->getId('Confirmada'));
         $this->json(['success' => true, 'message' => 'Reservación confirmada.']);
     }
+
+    public function show($id) {
+        $this->requireRole('CLIENTE', 'ADMIN');
+        $reservacion = $this->owned($id, true);
+
+        $this->view('reservations/show', [
+            'reservation' => $reservacion,
+            'details' => $this->model('Reservation')->getDetails($id)
+        ]);
+    }
 }
