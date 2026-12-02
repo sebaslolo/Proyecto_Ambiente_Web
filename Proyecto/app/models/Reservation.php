@@ -72,7 +72,6 @@ class Reservation {
                 throw new DomainException('La actividad no tiene un precio válido.');
             }
 
-            // Calcular en centavos evita redondear el importe de la reserva.
             $centavos = (int)str_replace('.', '', $precio);
 
             if ($centavos > intdiv(9999999999, $cantidad)) {
@@ -93,6 +92,75 @@ class Reservation {
 
             $this->db->commit();
             return $reservacion;
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+        public function confirm($id, $usuario, $confirmado) {
+        require_once '../app/models/Activity.php';
+        $this->db->beginTransaction();
+
+        try {
+            $sentencia = $this->db->prepare('SELECT id_reservacion FROM fide_reservacion_tb WHERE id_reservacion = ? AND id_usuario = ? FOR UPDATE');
+            $sentencia->execute([$id, $usuario]);
+
+            if (!$sentencia->fetch()) {
+                throw new DomainException('Reservación no disponible.');
+            }
+
+            $reservacion = $this->getById($id);
+
+            if ($reservacion['estado'] === 'Confirmada') {
+                $this->db->commit();
+                return;
+            }
+
+            $detalles = $this->getDetails($id);
+
+            if ($reservacion['estado'] !== 'Pendiente' || !$detalles) {
+                throw new DomainException('Esta reservación no se puede confirmar.');
+            }
+
+            $modeloActividad = new Activity();
+            $totalCentavos = 0;
+
+            foreach ($detalles as $detalle) {
+                if ($detalle['cantidadPersonas'] < 1 || $detalle['precioUnitario'] === null || $detalle['precioUnitario'] < 0
+                    || $detalle['subtotal'] === null || $detalle['subtotal'] < 0) {
+                    throw new DomainException('La reserva contiene detalles incompletos. Consulte a la administración.');
+                }
+
+                $subtotal = (int)str_replace('.', '', $detalle['subtotal']);
+                $precio = (int)str_replace('.', '', $detalle['precioUnitario']);
+
+                if ($precio > intdiv(9999999999, $detalle['cantidadPersonas']) || $subtotal !== $precio * $detalle['cantidadPersonas']) {
+                    throw new DomainException('Revise los importes registrados con la administración.');
+                }
+
+                $totalCentavos += $subtotal;
+                $actividad = $modeloActividad->lock($detalle['idActividad']);
+
+                if ($actividad['estado'] !== 'Activo' || $actividad['fechaHoraInicio'] <= date('Y-m-d H:i:s')) {
+                    throw new DomainException('Una actividad ya pasó o se encuentra inactiva.');
+                }
+            }
+
+            if ($reservacion['montoTotal'] === null || $totalCentavos !== (int)str_replace('.', '', $reservacion['montoTotal'])) {
+                throw new DomainException('El total registrado no coincide con sus detalles.');
+            }
+
+            $sentencia = $this->db->prepare('UPDATE fide_reservacion_tb SET id_estado = ? WHERE id_reservacion = ?');
+            $sentencia->execute([$confirmado, $id]);
+
+            $sentencia = $this->db->prepare('UPDATE fide_actividad_detalle_tb SET id_estado = ? WHERE id_reservacion = ?');
+            $sentencia->execute([$confirmado, $id]);
+
+            $this->db->commit();
 
         } catch (Throwable $e) {
             if ($this->db->inTransaction()) {
