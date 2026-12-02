@@ -1,7 +1,7 @@
 <?php
 $title = 'Reservar actividad | AGLO';
 $styles = ['inicio.css', 'catalogo.css'];
-$pageScript = 'reservar.js';
+$pageScript = 'reservaciones/reservar.js';
 $bodyClass = 'public-page';
 require_once '../app/views/layouts/header.php';
 ?>

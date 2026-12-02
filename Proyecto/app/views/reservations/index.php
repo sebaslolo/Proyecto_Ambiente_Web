@@ -1,7 +1,7 @@
 <?php
 $title = 'Mis reservaciones | AGLO';
 $styles = ['inicio.css', 'catalogo.css'];
-$pageScript = 'mis-reservaciones.js';
+$pageScript = 'reservaciones/mis-reservaciones.js';
 $bodyClass = 'public-page';
 require_once '../app/views/layouts/header.php';
 ?>
