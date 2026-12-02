@@ -13,4 +13,45 @@ class ReservationController extends Controller {
             'detalles' => $modelo->getDetails($id, true)
         ]]);
     }
+
+        public function create($id) {
+        $this->requireRole('CLIENTE');
+        $this->requireMethod('GET');
+        $actividad = $this->model('Activity')->getById($id);
+        $token = bin2hex(random_bytes(24));
+
+        $_SESSION['bookings'] = array_slice($_SESSION['bookings'] ?? [], -31, null, true);
+        $_SESSION['bookings'][$token] = ['activity' => (int)$id, 'reservation' => null];
+
+        $this->view('reservations/create', ['id' => (int)$id, 'token' => $token, 'records' => [
+            'actividades' => $actividad && $actividad['estado'] === 'Activo' ? [$actividad] : []
+        ]]);
+    }
+
+    public function apiStore($id) {
+        $this->requireRole('CLIENTE');
+        $datos = $this->input();
+        $token = $this->text($datos, 'token', 48);
+        $registro = $_SESSION['bookings'][$token] ?? null;
+
+        if (!$registro || $registro['activity'] !== (int)$id) {
+            throw new DomainException('Vuelva a abrir el formulario de reserva.');
+        }
+
+        $reservacion = $registro['reservation'];
+
+        if (!$reservacion) {
+            $cantidad = filter_var($datos['cantidadPersonas'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+
+            if (!$cantidad) {
+                throw new DomainException('Ingrese una cantidad entera positiva.');
+            }
+
+            $pendiente = $this->model('State')->getId('Pendiente');
+            $reservacion = $this->model('Reservation')->create($this->user['idUsuario'], $id, $cantidad, $pendiente);
+            $_SESSION['bookings'][$token]['reservation'] = $reservacion;
+        }
+
+        $this->json(['success' => true, 'idReservacion' => $reservacion]);
+    }
 }
