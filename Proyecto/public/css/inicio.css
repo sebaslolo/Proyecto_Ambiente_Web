@@ -518,15 +518,6 @@ nav ul li .activo::after{
     margin-bottom:60px;
 }
 
-.actividades span{
-    display:block;
-    color:white;
-    font-size:15px;
-    font-weight:bold;
-    text-transform:uppercase;
-    margin-bottom:10px;
-}
-
 .actividades h2{
     color:white;
     font-size:3rem;
@@ -770,7 +761,7 @@ nav ul li .activo::after{
 .actividades .titulo{
     margin-bottom:60px;
 }
-.actividades span{
+.actividades .titulo > span{
     display:block;
     color:#fff;
     text-transform:uppercase;
