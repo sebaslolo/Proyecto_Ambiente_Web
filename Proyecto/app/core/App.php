@@ -1,36 +1,55 @@
 <?php
 class App {
-    protected $controller = 'AuthController';
+    protected $controller = 'HomeController';
     protected $method = 'index';
     protected $params = [];
 
     public function __construct() {
         $url = $this->parseUrl();
-
-        if (isset($url[0]) && file_exists('../app/controllers/' . ucfirst($url[0]) . 'Controller.php')) {
-            $this->controller = ucfirst($url[0]) . 'Controller';
-            unset($url[0]);
+        if ($url) {
+            $name = array_shift($url);
+            if (!preg_match('/^[a-z][a-zA-Z]*$/D', $name)) {
+                $this->notFound();
+            }
+            $this->controller = ucfirst($name) . 'Controller';
+            $this->method = array_shift($url) ?? 'index';
+            $this->params = $url;
         }
 
-        require_once '../app/controllers/' . $this->controller . '.php';
-        $this->controller = new $this->controller;
-
-        if (isset($url[1])) {
-            if (method_exists($this->controller, $url[1])) {
-                $this->method = $url[1];
-                unset($url[1]);
+        $file = '../app/controllers/' . $this->controller . '.php';
+        if (!is_file($file)) {
+            $this->notFound();
+        }
+        require_once $file;
+        // Solo las acciones públicas declaradas en el controlador son rutas.
+        if (!preg_match('/^[a-z][a-zA-Z]*$/D', $this->method) || !method_exists($this->controller, $this->method)) {
+            $this->notFound();
+        }
+        $action = new ReflectionMethod($this->controller, $this->method);
+        if (!$action->isPublic() || $action->getDeclaringClass()->getName() !== $this->controller
+            || count($this->params) !== $action->getNumberOfParameters()) {
+            $this->notFound();
+        }
+        foreach ($this->params as $id) {
+            if (!ctype_digit($id) || (int)$id < 1 || (int)$id > 2147483647) {
+                $this->notFound();
             }
         }
-
-        $this->params = $url ? array_values($url) : [];
-
-        call_user_func_array([$this->controller, $this->method], $this->params);
+        $controller = new $this->controller;
+        call_user_func_array([$controller, $this->method], $this->params);
     }
 
-    public function parseUrl() {
-        if (isset($_GET['url'])) {
-            return explode('/', filter_var(rtrim($_GET['url'], '/'), FILTER_SANITIZE_URL));
+    protected function parseUrl() {
+        $url = $_GET['url'] ?? '';
+        if (!is_string($url)) {
+            $this->notFound();
         }
-        return [];
+        $url = rtrim($url, '/');
+        return $url === '' ? [] : explode('/', $url);
+    }
+
+    private function notFound() {
+        http_response_code(404);
+        exit('Página no encontrada.');
     }
 }

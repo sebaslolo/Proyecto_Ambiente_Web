@@ -1,7 +1,7 @@
 <?php
 $title = 'Pago simulado | AGLO';
 $styles = ['inicio.css', 'catalogo.css'];
-$pageScript = 'reservaciones/pago.js';
+$pageScript = 'pago.js';
 $bodyClass = 'public-page';
 require_once '../app/views/layouts/header.php';
 ?>
